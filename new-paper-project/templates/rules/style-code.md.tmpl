@@ -1,0 +1,29 @@
+# Style code
+
+Mọi đoạn code mới phải theo style đã dùng trong `{{MAIN_CODE_FILES}}` — khảo sát code đó trước khi viết mới, để người dùng dễ theo dõi. Chưa có code tham khảo hoặc chưa rõ convention thì hỏi người dùng một lần rồi áp dụng nhất quán.
+
+- Chia code thành khối nhỏ, một khối làm một việc.
+- Comment ngắn, đặt ngay trên dòng code, không viết docstring dài.
+- Đặt tên class/hàm/biến nhất quán với convention đã chọn.
+- Giữ seed cố định ở mọi chỗ có ngẫu nhiên, để kết quả so sánh được giữa các lần chạy.
+- Bảng và hình trong bài sinh bằng code, không gõ tay số.
+{{#if DOMAIN_ML}}
+- Thứ tự khối: import, chuẩn bị dữ liệu, định nghĩa model, hàm huấn luyện/đánh giá, chạy thí nghiệm, vẽ biểu đồ.
+- Vòng lặp huấn luyện tự viết trừ khi người dùng xác nhận dùng wrapper (Lightning, skorch...). Gom kết quả vào một cấu trúc chung (dict/DataFrame) để so sánh model.
+{{/if}}
+{{#if DOMAIN_STATS}}
+- Thứ tự khối: nạp dữ liệu, làm sạch và lọc mẫu (ghi cỡ mẫu sau mỗi bước), ước lượng, kiểm tra độ vững, xuất bảng/hình.
+- Không sửa dữ liệu gốc; mọi biến đổi nằm trong code.
+{{/if}}
+{{#if DOMAIN_THEORY}}
+- Mỗi script kiểm chứng ghi rõ phát biểu nó kiểm, miền tham số và dung sai.
+{{/if}}
+{{#if DOMAIN_QUAL}}
+- Script xử lý dữ liệu không ghi đè dữ liệu gốc; bước mã hoá và ẩn danh phải tái lập được.
+{{/if}}
+{{#if CODE_TYPE_NOTEBOOK}}
+
+## Sửa notebook
+
+{{#if SCRIPTS_DIR}}Notebook trong repo này được sinh/chỉnh sửa bằng script trong `{{SCRIPTS_DIR}}` (nếu thư mục này bị gitignore thì đây là quy ước riêng, không phải script bị thiếu), **không gõ tay**. Trước khi dùng `NotebookEdit`, kiểm tra có script tương ứng không.{{else}}Chưa có script sinh notebook riêng cho project này — sửa trực tiếp bằng `NotebookEdit`, giữ output cell nếu người dùng chưa chạy lại. Nếu việc sửa tay trở nên thường xuyên và dễ lỗi, đề xuất với người dùng việc tách ra script.{{/if}}
+{{/if}}

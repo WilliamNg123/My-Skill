@@ -1,0 +1,88 @@
+---
+name: quy-uoc-thi-nghiem
+description: 'Quy trình chạy thí nghiệm theo tag và seed của project này. Dùng TRƯỚC khi: người dùng đưa ý tưởng thí nghiệm hoặc tag mới; nói chuẩn bị seed, chạy seed, xong seed, chốt tag; tạo, sửa, ghi đè hoặc xoá trong runs/, results/ hoặc dữ liệu split; lấy số liệu cho bài báo.'
+---
+
+# Quy ước thí nghiệm: chạy theo seed và tổ chức kết quả
+
+Mục 6 (không được làm) và mục 7 (khi chưa chắc thì hỏi lại) nằm ở `.claude/rules/quy-uoc-thi-nghiem.md`.
+
+## 1. Nguyên tắc cốt lõi
+
+- Mỗi lần chạy thuộc về một cặp **(`<tag>`, `seed`)** và lưu vào `runs/<tag>/seed_<S>/`.
+- **Chạy lại đúng cặp đó thì kết quả mới thay thế kết quả cũ.** Khi tag còn ở trạng thái `thăm dò`, bản cũ được giữ một đời ở `seed_<S>.prev/` (mục 3). Không tạo thư mục `_v2`, `_old`, `_draft`; `.prev` là thư mục phụ duy nhất được phép.
+- **Chạy lại** chỉ dành cho sửa lỗi hoặc sửa code mà không đổi ý tưởng. Đổi ý tưởng hay đổi tham số thì tạo **tag mới**.
+- Thêm seed khác thì tạo `seed_<S>/` mới, cùng cấu hình **và cùng code** (cùng `code_hash`, mục 2.5).
+{{#if FROZEN_RUN}}
+- Run mốc lịch sử `{{FROZEN_RUN}}` được giữ nguyên, không bao giờ ghi đè hay xoá.
+{{/if}}
+- Baseline để so sánh nhiều seed là tag `{{BASELINE_TAG}}`: chạy đủ bộ seed theo cấu trúc này.
+- `<tag>` theo mẫu `<nhóm>_<ý tưởng>_<tham số>`, chỉ dùng chữ, số, `_`, `-` (không dấu cách, không dấu chấm). Trùng với biến tag trong code. Đã đặt thì không đổi tên.
+{{#if TAG_GROUPS}}
+- Các nhóm tag:
+
+  | Nhóm | Nội dung |
+  |---|---|
+{{TAG_GROUPS}}
+
+  Cần nhóm mới thì hỏi người dùng rồi thêm vào bảng này.
+{{else}}
+- Nhóm tag chưa chốt. Khi có ý tưởng đầu tiên, đề xuất bảng nhóm (ví dụ theo loại thay đổi), hỏi người dùng rồi ghi vào đây.
+{{/if}}
+
+## 2. Khi người dùng đưa ra ý tưởng mới
+
+1. Hỏi lại nếu chưa rõ: tên `<tag>`, `parent` (tag cha, mặc định `{{BASELINE_TAG}}`), đúng **một** thay đổi so với `parent`, seed (mặc định seed đầu tiên của bộ `{{SEED_LIST}}`). Cấu hình gộp nhiều thay đổi thì `parent` là một tag đã có và thay đổi so với nó vẫn là một.
+2. Tạo file code mới cho tag bằng cách sao từ code của `parent`. Không sửa code của tag khác.
+3. Code có **một chỗ cấu hình duy nhất** chứa tag, parent, seed và tham số của ý tưởng. Đường dẫn lưu suy ra từ đó: `runs/<tag>/seed_<S>/`.
+4. Đặt seed ở mọi nguồn ngẫu nhiên (thư viện số, framework, data loader). Nếu dùng GPU, bật chế độ deterministic khi framework hỗ trợ và ghi rõ phần nào vẫn không deterministic. Dùng chung split/phiên bản dữ liệu cố định, không tạo split mới.
+5. `config.json` của mỗi seed ghi `parent` và `code_hash` (SHA256 của phần code, bỏ output, cùng các module nội bộ được import). Sửa code ở mức ảnh hưởng kết quả thì phải chạy lại **đủ bộ seed** của tag, nếu không tag bị loại khỏi bảng tổng hợp.
+
+## 3. Chạy một seed: chuẩn bị và tổng hợp
+
+Chạy thí nghiệm dài (GPU, cluster, mô phỏng lâu) mặc định do người dùng tự chạy; Claude chuẩn bị trước và tổng hợp sau. Có script trong `runs/_tools/` thì dùng, chưa có thì làm đúng các bước dưới (và đề xuất viết script).
+
+### 3A. "Chuẩn bị seed S cho `<tag>`"
+
+Nếu `runs/<tag>/seed_<S>/` đã có:
+- **Không có file `DONE`**: lần chạy hỏng/dở dang. Xoá `seed_<S>/`, giữ `seed_<S>.prev/` (nếu có), tạo `seed_<S>/` mới. Báo một dòng.
+- **Có `DONE`, tag đang `thăm dò`**: câu "chuẩn bị/chạy seed S" tính là đồng ý ghi đè. Xoá `seed_<S>.prev/` cũ (nếu có), đổi `seed_<S>/` thành `seed_<S>.prev/`, tạo `seed_<S>/` mới. Báo một dòng.
+- **Có `DONE`, tag đã `chốt`**: ghi đè sẽ mất hẳn bản cũ, **luôn hỏi** trước.
+
+Sau đó kiểm tra chỗ cấu hình khớp tag/parent/seed và báo người dùng file cần chạy cùng thư mục kết quả sẽ ghi vào.
+
+### 3B. "Xong seed S cho `<tag>`"
+
+1. **Đối chiếu cấu hình thật của lần chạy** (đọc code và output đã chạy, không đọc theo trí nhớ): seed, dữ liệu/split, tiền xử lý, augmentation, scheduler, số vòng lặp, cách chọn checkpoint. So với `.claude/rules/danh-gia-mo-hinh.md` và README của tag; lệch thì báo người dùng và ghi vào README, không tự sửa số.
+2. Sinh `metrics/` và `predictions/` (hoặc output tương đương) bằng **cùng một hàm tính metric** cho mọi tag.
+3. `seed_<S>/` phải có: `config.json`, `env.txt` (phiên bản ngôn ngữ/thư viện, phần cứng), output thô, `metrics/`, bản copy code (giữ output nếu là notebook), `SHA256SUMS.txt`. Sau cùng mới ghi `DONE` (thời điểm hoàn tất). Thiếu `DONE` thì run bị coi là hỏng.
+4. `runs/<tag>/README.md` ghi `parent`, đúng một thay đổi so với `parent` và lý do, trạng thái (`thăm dò`/`chốt`). Code đổi giữa các lần chạy thì ghi rõ seed nào ứng với `code_hash` nào.
+5. Sinh lại `results/` (bảng CSV/LaTeX, `summary.json` mean ± std giữa các seed) bằng script. Bỏ qua `*.prev/` và seed không có `DONE`; tag lệch `code_hash` hoặc lệch cấu hình thì cảnh báo và loại khỏi bảng.
+6. Cập nhật một dòng cho `<tag>` trong `runs/INDEX.md` và ghi nhật ký theo `.claude/rules/cap-nhat-tien-do.md`.
+7. **Báo người dùng đường dẫn đầy đủ** (từ gốc project) của thư mục run, file metric, file trong `results/` đã đổi, dòng trong `runs/INDEX.md`, kèm con số chính trên tập dùng để chọn (và tập báo cáo nếu đã chạy).
+
+### 3C. "Chốt `<tag>`"
+
+Xoá mọi `seed_*.prev/` của tag, đổi trạng thái thành `chốt` trong `README.md` và `runs/INDEX.md`. Từ đó chạy lại là ghi đè hẳn và luôn hỏi trước.
+
+## 4. Nhiều seed và số liệu cho bài
+
+- Bộ seed dùng chung cho mọi cấu hình: **{{SEED_LIST}}**. Seed đầu tiên dùng thăm dò; chỉ chạy đủ bộ cho cấu hình có triển vọng.
+- **Chọn checkpoint/cấu hình trên tập chọn (val/dev).** Tập báo cáo (test/held-out) chỉ dùng để báo cáo, không dùng để quyết định ý tưởng nào đi tiếp.
+- Số báo cáo giữa các cấu hình là **mean ± std giữa các seed** (mỗi seed một con số), không phải std giữa các mẫu.
+- Chỉ đưa vào bài cấu hình có đủ bộ seed và cùng `code_hash`. Số của một seed lẻ chỉ để tham khảo.
+- Định nghĩa metric (hàm, tham số, cách xử lý trường hợp biên) ghi một lần trong `.claude/rules/danh-gia-mo-hinh.md`. Muốn đổi thì hỏi người dùng và tính lại cho **mọi tag**.
+
+## 5. Cấu trúc thư mục
+
+```
+runs/
+├─ INDEX.md           mỗi tag một dòng
+├─ _tools/            script chuẩn bị, đóng gói, tổng hợp (viết khi cần)
+├─ {{BASELINE_TAG}}/  baseline, đủ bộ seed
+└─ <tag>/
+   ├─ README.md, config.json, summary.json
+   ├─ seed_<S>/       chạy lại thì bị thay thế
+   └─ seed_<S>.prev/  bản cũ một đời, chỉ khi tag đang thăm dò
+results/              tự sinh bằng script: tables/, figures/, stats/
+```

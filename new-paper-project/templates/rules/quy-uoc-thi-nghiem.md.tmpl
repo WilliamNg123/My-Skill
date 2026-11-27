@@ -1,0 +1,27 @@
+# Quy ước thí nghiệm: chạy theo seed và tổ chức kết quả
+
+Áp dụng cho mọi ý tưởng/cấu hình mới. Mục tiêu: lúc viết bài chỉ cần lấy số liệu và hình từ `runs/` và `results/`, không phải lục lại code hay log rời rạc.
+
+Quy trình chi tiết (mục 1–5: tag, seed, chuẩn bị/xong/chốt run, nhiều seed, cấu trúc thư mục) nằm trong skill `.claude/skills/quy-uoc-thi-nghiem/SKILL.md`.
+
+**Bắt buộc nạp skill `quy-uoc-thi-nghiem` (hoặc đọc file trên) TRƯỚC khi làm** một trong các việc sau: người dùng đưa ý tưởng thí nghiệm hoặc tag mới; nói "chuẩn bị/chạy seed S cho `<tag>`", "xong seed S cho `<tag>`", "chốt `<tag>`"; tạo, sửa, ghi đè hoặc xoá trong `runs/`, `results/` hoặc dữ liệu split; lấy số liệu cho bài báo.
+
+## 6. Điều không được làm
+
+{{#if FROZEN_RUN}}
+- Không ghi đè hoặc xoá run mốc `{{FROZEN_RUN}}` trong bất kỳ trường hợp nào.
+{{/if}}
+- Không ghi đè seed nào khi người dùng chưa nói chạy seed đó; với tag đã chốt thì luôn hỏi trước.
+- Không xoá `.prev` để thay bằng một lần chạy không có `DONE`.
+- Không để một thư mục `seed_<S>/` chứa lẫn file của hai lần chạy.
+- Không đổi split, tiền xử lý, lịch huấn luyện hay số vòng lặp giữa các tag cần so sánh mà không ghi trong README của tag.
+- Không chọn cấu hình hay checkpoint dựa trên tập báo cáo.
+- Không sửa `results/` bằng tay, luôn sinh lại bằng script.
+- Không tự commit/push.
+
+## 7. Khi chưa chắc thì hỏi lại
+
+- Điểm nào chưa chắc (tên tag, `parent`, thay đổi so với `parent`, seed, có ghi đè không, đặt file ở đâu, chi tiết phương pháp hay tham số chưa được nói rõ) thì **hỏi người dùng trước khi làm**, không tự đoán.
+- Khi hỏi, **trình bày rõ dự định**: file nào tạo/sửa, đường dẫn, ghi đè hay xoá gì, lệnh nào chạy; kèm phương án đề xuất và lý do ngắn, để người dùng chỉ cần trả lời "ok" hoặc chỉnh.
+- Gộp các điểm chưa chắc vào một lần hỏi.
+- Việc dễ hoàn tác thì làm rồi báo. Ghi đè khi tag đang thăm dò được phép theo mục 3A vì còn `.prev`. Ghi đè tag đã chốt, xoá, hoặc chạy dài/tốn tài nguyên thì luôn hỏi trước nếu người dùng chưa nói rõ.

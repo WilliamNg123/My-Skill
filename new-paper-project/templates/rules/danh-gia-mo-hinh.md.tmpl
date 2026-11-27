@@ -1,0 +1,47 @@
+# Quy trình đánh giá
+
+**Nguyên tắc gốc: phương pháp đánh giá chọn theo bài toán**, không sao chép máy móc từ project hay paper khác. File này là **nơi duy nhất** ghi quy trình; chỗ khác chỉ trỏ tới đây. Quy trình của project:
+
+{{EVAL_PROTOCOL}}
+
+Metric/tiêu chí chính: **{{MAIN_METRIC}}**.
+
+Mục nào còn ghi "chưa chốt" thì hỏi người dùng trước khi chạy đánh giá hoặc viết phần phụ thuộc vào nó.
+
+Nếu quy trình của bài gốc hoặc chuẩn của lĩnh vực khác với quy trình trên, ghi rõ đó là **sai lệch có chủ ý**, lý do, và nêu trong phần hạn chế của bài — không âm thầm đổi quy trình.
+
+## Những điều không được làm
+
+- Không chọn cấu hình, ngưỡng, mẫu hay đặc tả theo kết quả mong muốn rồi trình bày như đã định trước.
+- Không so sánh các phương pháp ở điều kiện khác nhau (tiền xử lý, ngân sách tính toán, mẫu...) mà không nói rõ.
+- Không đổi quy trình giữa các phần của cùng project — phải cùng một protocol để so sánh được.
+{{#if DOMAIN_ML}}
+- Không tune bất cứ thứ gì (threshold, hyperparameter, lựa chọn feature, checkpoint) trên test set.
+- Không áp cân bằng lớp (SMOTE hoặc tương đương) hay fit tiền xử lý trên toàn bộ dữ liệu rồi mới split.
+- Không để mẫu cùng đối tượng/nguồn nằm ở cả train và test mà không nói rõ.
+{{/if}}
+{{#if DOMAIN_STATS}}
+- Không chạy nhiều đặc tả rồi chỉ báo đặc tả đẹp; kiểm định nhiều lần thì nói rõ và hiệu chỉnh khi cần.
+- Không khẳng định quan hệ nhân quả khi giả định nhận dạng chưa được nêu và kiểm tra.
+- Không báo ước lượng mà thiếu độ bất định (SE/CI) và cỡ mẫu.
+{{/if}}
+{{#if DOMAIN_THEORY}}
+- Không khẳng định mệnh đề, đạo hàm, giới hạn, ngưỡng khi chưa chứng minh hoặc kiểm chứng; chưa thì ghi là conjecture.
+- Không coi kiểm tra bằng số là chứng minh.
+- Không âm thầm thêm hoặc nới giả định.
+{{/if}}
+{{#if DOMAIN_QUAL}}
+- Không chọn lọc trích dẫn chỉ ủng hộ kết luận; xử lý cả trường hợp trái chiều.
+- Không đổi sổ mã (codebook) mà không ghi lại và mã hoá lại phần bị ảnh hưởng.
+- Không làm lộ danh tính người tham gia.
+{{/if}}
+
+## Tính tái lập
+
+- Cấu hình **thật** của mỗi lần chạy (seed, dữ liệu, tiền xử lý, tham số) phải đối chiếu được với file này; lệch thì ghi lại ở đây hoặc trong thư mục của lần chạy.
+{{#if DOMAIN_ML}}
+- Với GPU, model có thể không hoàn toàn deterministic dù cố định seed (ví dụ cuDNN) — thứ hạng giữa các model sát điểm có thể đổi khi chạy lại. Kiểm tra độ lệch metric trước khi kết luận là bug.
+{{/if}}
+{{#if DOMAIN_STATS}}
+- Ghi phiên bản dữ liệu và gói thống kê; kết quả bootstrap/mô phỏng phụ thuộc seed.
+{{/if}}

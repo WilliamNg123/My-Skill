@@ -1,0 +1,84 @@
+"""PreCompact hook: ghi snapshot git status + file sua gan nhat vao progress/_auto-snapshot.md.
+Luon exit 0 - khong bao gio chan qua trinh compact."""
+import json
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+HOOKS_DIR = Path(__file__).resolve().parent
+CLAUDE_DIR = HOOKS_DIR.parent
+REPO_DIR = CLAUDE_DIR.parent
+PROGRESS_DIR = CLAUDE_DIR / "progress"
+
+WATCH_DIRS = [REPO_DIR / "paper", CLAUDE_DIR, REPO_DIR / "checkpoints", REPO_DIR / "outputs"]
+WATCH_EXT = {".ipynb", ".md", ".html", ".py", ".tex", ".bib", ".r", ".do", ".jl"}
+
+
+def recent_files(limit=15):
+    candidates = []
+    for d in WATCH_DIRS:
+        if not d.exists():
+            continue
+        for p in d.rglob("*"):
+            if p.is_file() and (p.suffix.lower() in WATCH_EXT):
+                try:
+                    candidates.append((p.stat().st_mtime, p))
+                except OSError:
+                    pass
+    for p in REPO_DIR.glob("*"):
+        if p.is_file() and p.suffix.lower() in WATCH_EXT:
+            try:
+                candidates.append((p.stat().st_mtime, p))
+            except OSError:
+                pass
+    candidates.sort(reverse=True)
+    return candidates[:limit]
+
+
+def git_status():
+    try:
+        out = subprocess.run(
+            ["git", "status", "--short"],
+            cwd=REPO_DIR,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return out.stdout.strip() or "(sach, khong co thay doi)"
+    except Exception as exc:
+        return f"(khong lay duoc git status: {exc})"
+
+
+def main():
+    try:
+        PROGRESS_DIR.mkdir(parents=True, exist_ok=True)
+        lines = [
+            "# _auto-snapshot.md — ghi tu dong boi hook PreCompact",
+            "",
+            f"Thoi diem: {datetime.now().isoformat(timespec='seconds')}",
+            "",
+            "## git status --short",
+            "```",
+            git_status(),
+            "```",
+            "",
+            "## File sua gan nhat (toi da 15)",
+        ]
+        for mtime, p in recent_files():
+            ts = datetime.fromtimestamp(mtime).isoformat(timespec="seconds")
+            try:
+                rel = p.relative_to(REPO_DIR)
+            except ValueError:
+                rel = p
+            lines.append(f"- {ts} — {rel}")
+        (PROGRESS_DIR / "_auto-snapshot.md").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+    except Exception:
+        pass
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

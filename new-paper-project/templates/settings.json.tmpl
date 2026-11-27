@@ -1,0 +1,79 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git remote:*)",
+      "Bash(git check-ignore:*)"
+    ],
+    "deny": []
+  },
+  "hooks": {
+{{#if CODE_TYPE_NOTEBOOK}}
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_CMD_EXE}}",
+            "args": [
+              {{PYTHON_CMD_ARGS}}"-I",
+              "-X",
+              "utf8",
+              "-c",
+              "import json,sys\nd=json.load(sys.stdin)\nt=d.get('tool_input',{})\nf=t.get('notebook_path') or t.get('file_path') or ''\nif f.endswith('.ipynb'): print(json.dumps({'systemMessage':'Nhac: kiem tra xem co script sinh notebook rieng khong truoc khi sua tay (xem rules/style-code.md).'}))"
+            ],
+            "timeout": 10,
+            "statusMessage": "Kiem tra notebook..."
+          }
+        ]
+      }
+    ],
+{{/if}}
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_CMD_EXE}}",
+            "args": [
+              {{PYTHON_CMD_ARGS}}"-I",
+              "-X",
+              "utf8",
+              "{{PROJECT_ROOT_ABS}}/.claude/hooks/pre_compact.py"
+            ],
+            "timeout": 20,
+            "statusMessage": "Ghi snapshot truoc compact..."
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON_CMD_EXE}}",
+            "args": [
+              {{PYTHON_CMD_ARGS}}"-I",
+              "-X",
+              "utf8",
+              "{{PROJECT_ROOT_ABS}}/.claude/hooks/session_start_compact.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

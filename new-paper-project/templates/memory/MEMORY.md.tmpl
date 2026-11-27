@@ -1,0 +1,26 @@
+# MEMORY.md — chỉ mục bộ nhớ dự án
+
+File này là **chỉ mục**: mỗi dòng trỏ tới một file ghi nhớ trong cùng thư mục `.claude/memory/`. Nội dung thật nằm trong từng file riêng, không viết trực tiếp vào đây.
+
+Dùng để lưu những gì **không suy ra được từ code hoặc git history**: quyết định đã chốt và lý do, kết quả thử nghiệm đã loại trừ, ràng buộc từ phía người hướng dẫn/hội đồng. Không lưu lại cấu trúc code (đọc code là biết) hay số liệu kết quả (nguồn sự thật: {{RESULTS_SOURCE}}).
+
+**Không lưu mật khẩu, API key, token.**
+
+## Quy ước mỗi file ghi nhớ
+
+```markdown
+---
+name: <slug-kebab-case>
+description: <một dòng mô tả, dùng để quyết định có liên quan hay không>
+metadata:
+  type: decision | experiment | constraint | reference
+---
+
+<nội dung; ngày viết ở dạng tuyệt đối, ví dụ "2026-01-15", không viết "hôm qua">
+```
+
+Liên kết giữa các ghi nhớ bằng `[[ten-slug]]`.
+
+## Chỉ mục
+
+_Chưa có ghi nhớ nào._

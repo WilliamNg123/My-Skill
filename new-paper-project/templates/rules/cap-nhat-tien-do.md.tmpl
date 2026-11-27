@@ -1,0 +1,21 @@
+# Quy tắc cập nhật tiến độ
+
+Nhật ký tiến độ nằm trong `.claude/progress/` (không nằm trong `@import`, chỉ đọc khi cần), để `CLAUDE.md` luôn ngắn. `memory/` lưu quyết định và ràng buộc bền vững; `progress/` lưu **việc đã làm theo thời gian**. Hai nơi không chép lại nội dung của nhau.
+
+## Khi nào ghi
+
+Khi **kết thúc một nhiệm vụ có thay đổi file hoặc quyết định** (viết/sửa bài, sửa code, thêm agent/rule/skill, chạy thí nghiệm...), agent mẹ ghi tiến độ **trước khi báo xong** với người dùng. Không ghi cho việc chỉ hỏi–đáp hoặc đọc file.
+
+## Ghi như thế nào
+
+1. Tạo (hoặc nối vào, nếu cùng nhiệm vụ trong cùng ngày) `.claude/progress/YYYY-MM-DD-<slug>.md`. Ngày viết tuyệt đối, không viết "hôm qua". Nội dung: đã làm gì, file đã đổi, bước **bỏ hoặc chưa xong và vì sao**, việc còn mở, quyết định cần người dùng.
+2. Thêm đúng **một dòng** vào `.claude/progress/INDEX.md`, mới nhất ở trên: `- YYYY-MM-DD · tiêu đề · trạng thái · [file](file.md)`.
+3. Chỉ sửa `.claude/CLAUDE.md` khi **cấu trúc dự án đổi** (thêm/bớt agent, skill, rule, thư mục). Sửa bằng 1–2 dòng kèm link sang file progress; không chép chi tiết vào đó.
+4. Nhắc người dùng một dòng: đã ghi vào file nào.
+
+## Không được
+
+- Không chép bảng số liệu kết quả. Nguồn sự thật: {{RESULTS_SOURCE}}.
+- Không lưu mật khẩu, API key, token.
+- Không để subagent chỉ-đọc (`peer-review`, `verify-workflow`, `{{AGENT_CODE_NAME}}`) ghi nhật ký. Agent mẹ ghi thay, dựa trên báo cáo của chúng.
+- Không bịa trạng thái. Việc chưa kiểm chứng ghi là "chưa kiểm chứng".

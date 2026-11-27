@@ -1,0 +1,23 @@
+---
+name: cap-nhat-ket-qua
+description: 'Đồng bộ số liệu kết quả mới nhất từ nguồn sự thật ra mọi nơi hiển thị số liệu trong project, tránh hai nguồn lệch nhau. Dùng khi có kết quả mới hoặc sửa cách tính metric.'
+---
+
+# Cập nhật kết quả
+
+Nguồn sự thật duy nhất cho số liệu: {{RESULTS_SOURCE}}. Mọi nơi khác hiển thị số liệu (bài báo trong `paper/`, báo cáo HTML/doc) phải đồng bộ theo, không tự tính lại.
+
+## Quy trình
+
+1. **Xác nhận trước khi sửa**: dữ liệu, quy trình đánh giá hay cỡ mẫu có đổi không — không chắc thì hỏi người dùng.
+2. **Cập nhật nguồn sự thật** trước (sinh bằng code, không gõ tay số).
+3. **Lan truyền** sang các nơi khác: bảng/hình trong bài, báo cáo phụ, câu trả lời RQ nếu số mới làm thay đổi kết luận, phần hạn chế nếu liên quan.
+4. **Grep an toàn**: tìm các con số cũ trong toàn repo để không còn sót.
+5. Báo người dùng file nào đã đổi và số nào đổi (cũ → mới).
+
+## Những điều không được làm
+
+- Không làm tròn theo hướng có lợi cho phương pháp đề xuất.
+- Không giấu kết quả bất lợi.
+- Không chỉ báo cấu hình đẹp nhất khi có nhiều điều kiện (ví dụ trước và sau khi tune).
+- Không để báo cáo phụ trở thành nguồn sự thật.

@@ -1,0 +1,94 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Quy tắc làm việc
+
+Quy tắc được tách thành từng file nhỏ theo chủ đề trong `.claude/rules/` và nạp vào đây:
+
+@rules/giao-tiep.md
+@rules/style-code.md
+@rules/danh-gia-mo-hinh.md
+@rules/cap-nhat-tien-do.md
+{{#if HAS_EXPERIMENT_RUNS}}
+@rules/quy-uoc-thi-nghiem.md
+{{/if}}
+
+Ghi chú riêng của máy này và bộ nhớ dự án:
+
+@CLAUDE.local.md
+@memory/MEMORY.md
+
+## Repository state
+
+{{#if HAS_GIT}}
+Git repository, nhánh chính `{{MAIN_BRANCH}}`{{#if GITHUB_REMOTE}}, remote `origin` → `{{GITHUB_REMOTE}}`{{else}}, chưa cấu hình remote{{/if}}.
+{{else}}
+Thư mục dự án chưa phải git repo.
+{{/if}}
+
+{{#if CODE_TYPE_NOTEBOOK}}
+Code chạy bằng cell trong notebook; notebook chính `{{MAIN_CODE_FILES}}`. Cách sửa: `rules/style-code.md`.
+{{else}}
+Source code chính: `{{MAIN_CODE_FILES}}`.
+{{/if}}
+
+## Đề tài hiện tại: {{PROJECT_NAME}}
+
+**Bài toán:** {{PROBLEM_STATEMENT}}
+
+{{#if PROJECT_KIND_ORIGINAL}}
+**Loại project:** ý tưởng mới (`original`), không tái hiện bài báo gốc.
+
+**Câu hỏi nghiên cứu:**
+{{RQ_LIST}}
+
+Nếu câu hỏi nghiên cứu còn ghi "chưa chốt", agent `research` phải hỏi người dùng trước khi viết Introduction.
+{{else}}
+**Loại project:** `{{PROJECT_KIND}}`.
+
+**Paper gốc:** {{PAPER_TITLE}}{{#if PAPER_FILE}} (`{{PAPER_FILE}}`){{/if}}
+
+**Câu hỏi nghiên cứu:**
+{{RQ_LIST}}
+
+**RQ đã bỏ (nếu có) và vì sao:** {{RQ_DROPPED}}
+
+Nếu dữ liệu hoặc quy trình khác bài gốc, ghi rõ ở đây đã bỏ/thay bước nào và vì sao.
+{{/if}}
+
+## Dữ liệu
+
+- **`{{DATASET_PATH}}`** — {{DATASET_NAME}} (nguồn: {{DATASET_SOURCE}}). {{DATASET_PUBLIC}}.
+- Split/phiên bản cố định: {{DATASET_SPLIT}}.
+
+## Phương pháp
+
+**Baseline / phương pháp so sánh:** {{BASELINE_MODELS}}.
+
+**Đề xuất — `{{PROPOSED_MODEL_NAME}}`:** {{PROPOSED_MODEL_IDEA}}
+
+Quy trình đánh giá và metric chính: `rules/danh-gia-mo-hinh.md`.
+
+## Nguồn sự thật cho số liệu
+
+{{RESULTS_SOURCE}}. **Không chép bảng số** vào file này hay nơi khác trong `.claude/`.
+
+## Cấu trúc `.claude/`
+
+- `rules/`, `CLAUDE.local.md`, `memory/`: nạp qua `@import` ở trên.
+- `progress/`: nhật ký (`INDEX.md`), ghi theo `rules/cap-nhat-tien-do.md`.
+- `agents/`: `{{AGENT_CODE_NAME}}` (đọc và review code), `research` (viết bài), `peer-review` (phản biện mã R1, R2..., tối đa 3 vòng), `verify-workflow` (xác nhận cuối). Trừ `research`, các agent chỉ đọc. Skill gán cho từng agent ghi trong file agent.
+{{#if HAS_EXPERIMENT_RUNS}}
+- `skills/quy-uoc-thi-nghiem/`: quy trình thí nghiệm theo tag/seed (nạp khi cần); run đóng gói ở `runs/`, bảng và hình ở `results/`.
+{{/if}}
+{{#if HAS_RESULTS_SKILL}}
+- `skills/cap-nhat-ket-qua/`: đồng bộ số liệu ra các nơi hiển thị.
+{{/if}}
+- `settings.json`, `hooks/`: permission cho lệnh read-only; hook bảo toàn ngữ cảnh quanh auto-compact.
+
+## Gotchas
+
+- Không tự commit/push khi chưa được yêu cầu rõ.
+- Không lưu mật khẩu/API key/token trong `.claude/`.
+{{EXTRA_RULES}}

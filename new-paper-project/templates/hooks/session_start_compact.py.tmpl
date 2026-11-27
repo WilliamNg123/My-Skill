@@ -1,0 +1,60 @@
+"""SessionStart hook (matcher: compact): dua lai cac muc INDEX moi nhat vao context sau compact."""
+import json
+import sys
+from pathlib import Path
+
+HOOKS_DIR = Path(__file__).resolve().parent
+CLAUDE_DIR = HOOKS_DIR.parent
+PROGRESS_DIR = CLAUDE_DIR / "progress"
+INDEX_FILE = PROGRESS_DIR / "INDEX.md"
+
+
+def top_index_lines(n=5):
+    if not INDEX_FILE.exists():
+        return []
+    lines = [l for l in INDEX_FILE.read_text(encoding="utf-8").splitlines() if l.startswith("- ")]
+    return lines[:n]
+
+
+def latest_progress_file():
+    if not PROGRESS_DIR.exists():
+        return None
+    files = [p for p in PROGRESS_DIR.glob("*.md") if p.name not in ("INDEX.md", "_auto-snapshot.md")]
+    if not files:
+        return None
+    return max(files, key=lambda p: p.stat().st_mtime)
+
+
+def main():
+    try:
+        lines = top_index_lines()
+        latest = latest_progress_file()
+        parts = ["Vua compact xong. Khoi phuc trang thai: doc .claude/progress/INDEX.md"]
+        if latest is not None:
+            parts.append(f"va entry moi nhat ({latest.name}) truoc khi lam tiep;")
+        parts.append("xem them .claude/progress/_auto-snapshot.md (git status + file sua gan nhat).")
+        text = " ".join(parts)
+        if lines:
+            text += "\n5 muc moi nhat trong INDEX:\n" + "\n".join(lines)
+        text += (
+            "\nNhac: tuan thu rules/giao-tiep.md va rules/cap-nhat-tien-do.md"
+            " (khong commit/push neu nguoi dung chua yeu cau; ghi tien do ngay khi xong moi yeu cau)."
+        )
+        print(
+            json.dumps(
+                {
+                    "continue": True,
+                    "hookSpecificOutput": {
+                        "hookEventName": "SessionStart",
+                        "additionalContext": text[:9000],
+                    },
+                }
+            )
+        )
+    except Exception:
+        print(json.dumps({"continue": True}))
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

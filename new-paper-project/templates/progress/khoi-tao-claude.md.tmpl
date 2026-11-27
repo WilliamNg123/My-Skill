@@ -1,0 +1,32 @@
+# Khởi tạo `.claude/` — {{TODAY_DATE}}
+
+Scaffold bằng skill `new-paper-project`.
+
+## Thông tin project ghi nhận lúc khởi tạo
+
+- Đề tài: {{PROJECT_NAME}} (loại: {{PROJECT_KIND}}, lĩnh vực: {{DOMAIN}})
+{{#if PAPER_TITLE}}
+- Bài gốc: {{PAPER_TITLE}}{{#if PAPER_FILE}} (`{{PAPER_FILE}}`){{/if}}
+{{/if}}
+- Bài toán: {{PROBLEM_STATEMENT}}
+- RQ: {{RQ_LIST}}
+{{#if RQ_DROPPED}}
+- RQ bỏ: {{RQ_DROPPED}}
+{{/if}}
+- Dữ liệu: {{DATASET_NAME}} ({{DATASET_SOURCE}}), path `{{DATASET_PATH}}`, {{DATASET_PUBLIC}}
+- Baseline / so sánh: {{BASELINE_MODELS}}
+- Phương pháp đề xuất: {{PROPOSED_MODEL_NAME}} — {{PROPOSED_MODEL_IDEA}}
+- Quy trình đánh giá: xem `../rules/danh-gia-mo-hinh.md`
+- Code chính: `{{MAIN_CODE_FILES}}` ({{CODE_TYPE}})
+
+## Đã tạo
+
+{{CREATED_FILES}}
+
+## Bỏ / chưa xong
+
+{{SKIPPED_ITEMS}}
+
+## Việc còn mở
+
+{{OPEN_ITEMS}}
